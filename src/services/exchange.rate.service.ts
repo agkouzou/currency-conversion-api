@@ -1,5 +1,5 @@
-import { ExchangeRateResponse } from '../types/exchange.rate.types';
-import { logger } from '../utils/logger';
+import { ExchangeRateResponse } from '../types/exchange.rate.types.js';
+import { logger } from '../utils/logger.js';
 
 export class ExchangeRateService {
   private readonly apiKey = process.env.EXCHANGE_API_KEY;

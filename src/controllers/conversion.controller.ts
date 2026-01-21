@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
-import { ConversionService } from '../services/conversion.service';
-import { logger } from '../utils/logger';
+import { ConversionService } from '../services/conversion.service.js';
+import { logger } from '../utils/logger.js';
 
 const conversionService = new ConversionService();
 

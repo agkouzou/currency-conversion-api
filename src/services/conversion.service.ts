@@ -1,6 +1,6 @@
-import { ExchangeRateService } from './exchange.rate.service';
-import { ConversionResult } from '../types/exchange.rate.types';
-import { logger } from '../utils/logger';
+import { ExchangeRateService } from './exchange.rate.service.js';
+import { ConversionResult } from '../types/exchange.rate.types.js';
+import { logger } from '../utils/logger.js';
 
 export class ConversionService {
   private exchangeRateService = new ExchangeRateService();

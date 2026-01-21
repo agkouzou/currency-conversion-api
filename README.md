@@ -50,7 +50,7 @@ Replace `your_api_key_here` with your actual API key from [ExchangeRate API](htt
 
 ### Development Mode
 
-Start the server with hot-reload using `nodemon`:
+Start the server with hot-reload using `nodemon` and `ts-node/esm` loader:
 
 ```bash
 npm run dev
@@ -60,13 +60,13 @@ The server will start on the port defined in your `.env` file (defaults to `http
 
 ### Production Mode
 
-Build the TypeScript to JavaScript:
+Clean the `dist` directory and compile TypeScript to JavaScript (ESM):
 
 ```bash
 npm run build
 ```
 
-Run the compiled application:
+Run the compiled application using the native Node.js engine:
 
 ```bash
 npm start
@@ -136,7 +136,8 @@ GET http://localhost:4000/convert?base=USD&target=EUR&amount=100
 
 ```bash
 currency-conversion-api/
-├── src/
+├── dist/                               # Compiled JavaScript code (Production)
+├── src/                                # TypeScript source code (Development)
 │   ├── app.ts                          # Express app configuration
 │   ├── server.ts                       # Server entry point
 │   ├── controllers/
@@ -171,9 +172,9 @@ Logs are printed to the console with timestamps in ISO 8601 format.
 
 [2026-01-15T18:32:33.336Z] INFO: Conversion request received: 100 USD to EUR
 
-[2026-01-15T18:32:33.336Z] INFO: Fetching live rates from external API for: USD
-
 [2026-01-15T18:32:33.336Z] INFO: Processing conversion: 100 USD -> EUR
+
+[2026-01-15T18:32:33.336Z] INFO: Fetching live rates from external API for: USD
 
 ## Dependencies
 

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { convertCurrency } from '../controllers/conversion.controller';
+import { convertCurrency } from '../controllers/conversion.controller.js';
 
 const router = Router();
 
