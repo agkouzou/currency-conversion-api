@@ -80,9 +80,9 @@ Converts a specified amount from one currency to another.
 
 **Query Parameters:**
 
-- `base` (required): The base currency code (e.g., `USD`, `EUR`, `GBP`)
-- `target` (required): The target currency code (e.g., `EUR`, `USD`, `GBP`)
-- `amount` (required): The amount to convert (must be a positive number)
+- `base` (required): The base currency code (e.g., `USD`, `EUR`, `GBP`), as a single non-empty string
+- `target` (required): The target currency code (e.g., `EUR`, `USD`, `GBP`), as a single non-empty string
+- `amount` (required): The amount to convert, as a finite positive number
 
 **Example Request:**
 
@@ -132,6 +132,14 @@ GET http://localhost:4000/convert?base=USD&target=EUR&amount=100
 }
 ```
 
+**Error Response (Conversion Out of Range):**
+
+```bash
+{
+  "error": "The requested conversion exceeds the supported numeric range."
+}
+```
+
 ## Project Structure
 
 ```bash
@@ -170,11 +178,13 @@ Logs are printed to the console with timestamps in ISO 8601 format.
 
 **Example log output:**
 
-[2026-01-15T18:32:33.336Z] INFO: Conversion request received: 100 USD to EUR
+[2026-01-15T18:32:33.336Z] INFO: Conversion request received { amount: 100 }
 
-[2026-01-15T18:32:33.336Z] INFO: Processing conversion: 100 USD -> EUR
+[2026-01-15T18:32:33.336Z] INFO: Processing conversion request { amount: 100 }
 
-[2026-01-15T18:32:33.336Z] INFO: Fetching live rates from external API for: USD
+[2026-01-15T18:32:33.336Z] INFO: Fetching live rates from external API
+
+Client-supplied currency codes and any upstream response content are intentionally omitted from log messages - see Error Handling below.
 
 ## Dependencies
 
@@ -190,13 +200,14 @@ Logs are printed to the console with timestamps in ISO 8601 format.
 - `@types/node`: Type definitions for Node.js
 - `ts-node`: TypeScript execution for Node.js
 - `nodemon`: Auto-reload development server
+- `jest`, `ts-jest`, `@jest/globals`: Unit testing
 
 ## Available Scripts
 
 - `npm run dev`: Start development server with hot-reload
 - `npm run build`: Compile TypeScript to JavaScript
 - `npm start`: Run production build
-- `npm test`: Run tests (not yet configured)
+- `npm test`: Run the Jest unit test suite, covering currency conversion, input validation, upstream response validation, HTTP error handling and API-key protection. External API requests are mocked, so no network access or API key is required.
 
 ## API Documentation
 
@@ -210,5 +221,10 @@ For more information about supported currencies and the ExchangeRate API, visit:
 The API validates all inputs and returns appropriate HTTP status codes:
 
 - `200 OK`: Successful conversion
-- `400 Bad Request`: Missing or invalid parameters
-- `500 Internal Server Error`: External API failures or server errors
+- `400 Bad Request`: Missing, non-scalar, whitespace-only or otherwise invalid parameters; an unsupported target currency; or a conversion result outside the supported numeric range
+- `502 Bad Gateway`: The external exchange-rate API failed, was unreachable, or returned an unusable response (unexpected status, invalid JSON, a malformed or unrecognized payload, or rates for an unexpected base currency)
+- `500 Internal Server Error`: An unexpected internal application failure, unrelated to the external exchange-rate API
+
+Upstream (502) and internal (500) failures always return a generic, safe client-facing message - internal error details are never exposed to the client. In the request-processing and upstream-failure paths, client-supplied currency codes, upstream response content, and the external API key (embedded in the upstream request URL) are kept out of log messages; this protects those specific values in those paths, not every conceivable category of sensitive data, and the HTTP 500 branch intentionally retains internal exception-message logging for unexpected internal failures.
+
+Successful upstream responses are validated at runtime: `result` must be `'success'`, `base_code` must match the requested base currency, and `conversion_rates` must be a plain object whose values are finite, positive numbers. An API-level error envelope (`result: 'error'`) is a separate, recognized shape and does not need `base_code`/`conversion_rates`. A response that is well-formed but simply omits the requested target currency is not treated as malformed - it still returns the existing 400 "invalid target currency" response.
